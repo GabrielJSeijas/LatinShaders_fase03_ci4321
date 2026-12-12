@@ -59,7 +59,7 @@ function leaf(parent: SceneNode, mesh: Mesh, x: number, y: number, z: number, sx
 }
 
 // Arma el arbol con todas las piezas del tanque
-export function createTank(meshes: TankMeshes, camo: WebGLTexture): void {
+export function createTank(meshes: TankMeshes, plastic: WebGLTexture): void {
   tank.add(turret);
   turret.add(pivot);
 
@@ -85,7 +85,7 @@ export function createTank(meshes: TankMeshes, camo: WebGLTexture): void {
   const tip = leaf(pivot, meshes.cylinder, 0, 0, -(BARREL_LENGTH - MUZZLE_LENGTH / 2), MUZZLE_RADIUS, MUZZLE_LENGTH, MUZZLE_RADIUS);
   mat4.rotateX(tip.local, tip.local, -QUARTER_TURN);
 
-  for (const part of bodyParts) part.texture = camo;
+  for (const part of bodyParts) part.texture = plastic;
 }
 
 // Actualiza las piezas segun el estado
@@ -103,7 +103,10 @@ export function updateTank(): void {
 
 // Dibuja el tanque completo
 export function drawTurret(gl: WebGL2RenderingContext, ff: FixedFunction): void {
+  // Brillo de plastico para todo el tanque, despues se apaga
+  ff.setMaterial({ specular: [0.35, 0.35, 0.35, 1], shininess: 24 });
   drawNode(gl, ff, tank);
+  ff.setMaterial({ specular: [0, 0, 0, 1], shininess: 0 });
 }
 
 const mRotation = mat3.create();

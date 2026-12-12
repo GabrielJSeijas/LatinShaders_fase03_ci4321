@@ -80,10 +80,14 @@ function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: Parti
     if (!p.alive) continue;
     const t = p.age / p.life; // 0 al nacer, 1 al morir
 
+    // El tamano y la transparencia pueden seguir una curva de easing
+    const sizeT = c.sizeEase ? c.sizeEase(t) : t;
+    const alphaT = c.alphaEase ? c.alphaEase(t) : t;
+
     for (let k = 0; k < 4; k++) {
       const a = c.colorStart[k] ?? 1;
       const b = c.colorEnd[k] ?? 1;
-      color[k] = (a + (b - a) * t) * (p.tint[k] ?? 1);
+      color[k] = (a + (b - a) * (k === 3 ? alphaT : t)) * (p.tint[k] ?? 1);
     }
     ff.setColor(color);
 
@@ -94,7 +98,7 @@ function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: Parti
       fx, fy, fz, 0,
       p.pos[0], p.pos[1], p.pos[2], 1,
     );
-    const size = c.sizeStart + (c.sizeEnd - c.sizeStart) * t;
+    const size = c.sizeStart + (c.sizeEnd - c.sizeStart) * sizeT;
     vec3.set(scaling, size, size, size);
     mat4.scale(model, model, scaling);
 
