@@ -9,13 +9,12 @@ import { createCylinderMesh } from './geometry/cylinder';
 import { drawScene, setupScene } from './render/scene';
 import { createTank, drawTurret, updateTank } from './render/turret';
 import { drawProjectile, drawTargets } from './render/targets';
-import { applyCamera } from './render/camera';
+import { applyCamera, updateCameraTransition } from './render/camera';
 import { drawSkybox } from './render/skybox';
-import { drawObstacles } from './render/obstacles';
+import { createBlocks, drawObstacles } from './render/obstacles';
+import { createPlasticTexture } from './render/toyTextures';
 import { loadTexture } from './render/texture';
 import skyUrl from './textures/sky.png';
-import woodUrl from './textures/Wood_07-512x512.png';
-import camoUrl from './textures/camo.png';
 import bushUrl from './textures/bush.png';
 import fontUrl from './textures/BoldPixels-white.png';
 import powerCellUrl from './textures/power-cell.png';
@@ -25,11 +24,12 @@ import { createHud, drawHud } from './render/hud';
 import type { Hud } from './render/hud';
 import { TEXTURE_2D } from './vendor/ff/ff';
 import { createPreview, drawPreview } from './render/preview';
-import { drawExplosion, isTurretDestroyed, updateExplosion } from './render/explosion';
+import { isTurretDestroyed, updateExplosion } from './render/explosion';
 import type { Preview } from './render/preview';
 import { resetState } from './state';
 import { initParticles, renderParticles, updateParticles } from './particles/administrador';
-import { setupRafagas } from './particles/rafagas';
+import { setupRafagas, updateRafagas } from './particles/rafagas';
+import { setupEstelas, updateEstelas } from './particles/estelas';
 import { processInput, setupInput } from './game/input';
 import { updatePhysics } from './game/physics';
 import { checkCollisions } from './game/collision';
@@ -49,7 +49,7 @@ function readFpsLimit(): number {
 const FRAME_SKIP_TOLERANCE = 0.001;
 
 type Meshes = { sphere: Mesh; box: Mesh; cylinder: Mesh; billboard: Mesh };
-type Textures = { sky: WebGLTexture; wood: WebGLTexture; camo: WebGLTexture; bush: WebGLTexture; font: WebGLTexture; powerCell: WebGLTexture; crosshair: WebGLTexture };
+type Textures = { sky: WebGLTexture; bush: WebGLTexture; font: WebGLTexture; powerCell: WebGLTexture; crosshair: WebGLTexture };
 
 // Pide el contexto de WebGL2 al canvas
 function getContext(canvas: HTMLCanvasElement): WebGL2RenderingContext {
@@ -75,7 +75,10 @@ function update(dt: number): void {
   updateTank();
   updatePhysics(dt);
   checkCollisions();
-  updateExplosion(dt);
+  updateExplosion();
+  updateRafagas(dt);
+  updateEstelas();
+  updateCameraTransition(dt);
   updateParticles(dt);
 }
 
@@ -89,17 +92,16 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
   const destruido = isTurretDestroyed();
 
   drawScene(gl, ff, meshes.box);
-  drawObstacles(gl, ff, meshes.box, textures.wood);
+  drawObstacles(gl, ff, meshes.box);
   if (!destruido) {
     drawTurret(gl, ff);
   }
-  drawTargets(gl, ff, meshes.sphere);
+  drawTargets(gl, ff, meshes.sphere, meshes.cylinder);
   if (!destruido) {
     drawProjectile(gl, ff, meshes.sphere);
   }
 
   ff.disable(TEXTURE_2D);
-  drawExplosion(gl, ff, meshes.sphere);
   if (!destruido) {
     drawPreview(gl, ff, preview);
   }
@@ -126,17 +128,17 @@ async function run(canvas: HTMLCanvasElement): Promise<void> {
 
   const textures: Textures = {
     sky: await loadTexture(gl, skyUrl),
-    wood: await loadTexture(gl, woodUrl, { repeat: true }),
-    camo: await loadTexture(gl, camoUrl),
     bush: await loadTexture(gl, bushUrl, { filter: gl.NEAREST }),
     font: await loadTexture(gl, fontUrl, { filter: gl.NEAREST }),
     powerCell: await loadTexture(gl, powerCellUrl, { filter: gl.NEAREST }),
     crosshair: await loadTexture(gl, crosshairUrl, { filter: gl.NEAREST }),
   };
   const hud = createHud(gl, textures);
-  createTank(meshes, textures.camo);
+  createTank(meshes, createPlasticTexture(gl));
+  createBlocks(gl);
   const particleTextures = initParticles(gl);
   setupRafagas(particleTextures);
+  setupEstelas(particleTextures);
 
   setupInput();
   resetState();

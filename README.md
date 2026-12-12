@@ -1,8 +1,9 @@
-# Fase 2: Tanque (LatinShaders)
+# Fase 3: Partículas (LatinShaders)
 
-Juego 3D en WebGL2 y TypeScript. Un tanque se mueve por el escenario, apunta y dispara a
-tres objetivos. Tiene tres cámaras, skybox, cajas texturizadas con colisión, arbustos como
-billboards cilíndricos y una interfaz 2D con texto hecho con font mapping.
+Juego 3D en WebGL2 y TypeScript, ambientado en un patio con juguetes que cobran vida. Un
+tanque de juguete dispara pelotas a tres globos entre bloques de alfabeto. Los efectos salen
+de un solo sistema de partículas propio, con billboards esféricos, que se reutiliza con
+distintas configuraciones.
 
 Todo se dibuja con **FixedFunction (FF) v1.2** de la materia, sin modificarlo. La interfaz
 se dibuja con WebGL, sin HTML ni DOM.
@@ -11,10 +12,8 @@ CI4321 Computación Gráfica I, Universidad Simón Bolívar.
 
 ## Equipo
 
-- Gabriel Seijas: árbol de escena y tanque, movimiento, cámaras, UVs y texturas, skybox,
-  cambio de color, cajas y colisión AABB.
-- Angel Valero: interfaz 2D con font mapping, mira, billboards, apuntado fino según la
-  fuerza y deslizamiento del tanque contra las cajas.
+- Gabriel Seijas
+- Angel Valero
 
 ## Requisitos
 
@@ -45,6 +44,19 @@ Y abrir `http://localhost:5173` en el navegador.
 | <kbd>C</kbd> | Cambiar de cámara: tercera persona, cenital, primera persona |
 | <kbd>V</kbd> | Cambiar el color del tanque |
 | <kbd>R</kbd> | Reiniciar el juego |
+| <kbd>E</kbd> | Explosión de prueba delante del tanque |
+
+## Efectos de partículas
+
+| Familia | Efecto | Cómo verlo |
+| --- | --- | --- |
+| Ráfagas | Destello y chispas al disparar | <kbd>Espacio</kbd> |
+| Ráfagas | Confeti, estrellas, pedazos y brasas al reventar un globo | Acertarle a un globo, o <kbd>E</kbd> |
+| Ráfagas | El tanque explota con brasas y humo | Subir el cañón casi vertical, disparar y quedarse quieto |
+| Estelas | Humo y estrellitas detrás de la pelota | <kbd>Espacio</kbd> |
+
+Además el tamaño y la transparencia de las partículas y el cambio de cámara usan
+interpolaciones no lineales (`src/util/easing.ts`).
 
 En la interfaz se ve la cámara activa (arriba a la izquierda), el puntaje (arriba al
 centro) y la fuerza (arriba a la derecha). En primera persona aparece la mira. La línea
@@ -87,6 +99,13 @@ Simula los mismos tiros a 30 y a 144 FPS y muestra una tabla comparando los resu
 ```
 index.html                    página y canvas
 src/main.ts                   arranque de WebGL, carga de texturas y game loop
+src/particles/
+  sistema.ts                  configuración y movimiento de las partículas
+  administrador.ts            registro de sistemas y dibujo con billboard esférico
+  texturas.ts                 círculo, estrella y papelito dibujados por código
+  rafagas.ts                  disparo, globo reventado y explosión del tanque
+  estelas.ts                  rastro de la pelota
+src/util/easing.ts            interpolaciones no lineales
 src/constants.ts              tamaño del canvas, layout del vértice y paleta
 src/state.ts                  estado del juego y posiciones de los obstáculos
 src/scene/node.ts             árbol de escena (transformaciones jerárquicas)
@@ -95,14 +114,15 @@ src/render/
   turret.ts                   tanque armado sobre el árbol y muzzleTransform
   camera.ts                   las tres cámaras
   skybox.ts                   cielo
-  obstacles.ts                cajas y pared texturizadas
+  obstacles.ts                bloques de alfabeto (una textura por cara)
+  toyTextures.ts              texturas de los bloques y del plástico, por código
   billboards.ts               arbustos (billboards cilíndricos)
   hud.ts                      interfaz 2D, font mapping y mira
   texture.ts                  carga de texturas
   scene.ts                    iluminación y suelo
-  targets.ts                  objetivos y bala
+  targets.ts                  globos y pelota
   preview.ts                  vista previa de trayectoria
-  explosion.ts                easter egg: la bala te cae encima con un tiro vertical
+  explosion.ts                detecta cuando la bala te cae encima
 src/game/
   input.ts                    teclado y movimiento
   physics.ts                  tiro parabólico con paso fijo
@@ -139,6 +159,8 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
   profundidad.
 - Los arbustos giran en Y para mirar a la cámara. En la cenital además se inclinan hacia
   ella. No colisionan con nada.
+- Las partículas van después de la escena opaca y antes de la interfaz, sin escribir
+  profundidad. Las de mezcla alpha se ordenan de lejos a cerca dentro de cada sistema.
 - FF corre con `debug: true` y la consola tiene que quedar limpia.
 
 ## Problemas frecuentes
@@ -149,9 +171,11 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
 
 ## Créditos de los recursos
 
-- `camo.png`, `Wood_07-512x512.png` y `bush.png`: texturas del repositorio del curso
+- `bush.png`: textura del repositorio del curso
   ([jorge-codes/computer-graphics-usb](https://github.com/jorge-codes/computer-graphics-usb),
-  `lab/05_texture_webgl`). El curso indica que sus autores no se conocen.
+  `lab/05_texture_webgl`). El curso indica que sus autores no se conocen. De ahí vienen
+  también `camo.png` y `Wood_07-512x512.png`, de la fase 2, que ya no se usan.
+- Las texturas de partículas, bloques y plástico son propias, dibujadas por código.
 - `BoldPixels-white.png`: fuente BoldPixels, tomada del repositorio del curso.
 - `sky.png`, `power-cell.png` y `crosshair.png`: texturas propias, generadas con un script.
 - FixedFunction (FF) v1.2: módulo de la materia.

@@ -24,6 +24,8 @@ export type ParticleConfig = {
   area: Triple;                      // medio ancho de la caja de salida, [0,0,0] = un punto
   palette?: readonly RGBA[];         // si esta, cada particula toma un color al azar de aqui
   keepOnReset?: boolean;             // true = la tecla R no borra sus particulas
+  sizeEase?: (t: number) => number;  // curva del tamano, si falta es lineal
+  alphaEase?: (t: number) => number; // curva de la transparencia, si falta es lineal
   onUpdate?: (particle: Particle, dt: number) => void; // para cambiar la velocidad desde afuera
 };
 
