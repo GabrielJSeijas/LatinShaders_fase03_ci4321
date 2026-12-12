@@ -27,6 +27,11 @@ export function cameraEye(): vec3 {
   return eye;
 }
 
+// Devuelve la matriz de vista, la usan las particulas
+export function cameraView(): mat4 {
+  return view;
+}
+
 // Coloca la camara que esta activa
 export function applyCamera(ff: FixedFunction): void {
   const { x, z, yawDeg } = state.tank;

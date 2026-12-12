@@ -28,6 +28,8 @@ import { createPreview, drawPreview } from './render/preview';
 import { drawExplosion, isTurretDestroyed, updateExplosion } from './render/explosion';
 import type { Preview } from './render/preview';
 import { resetState } from './state';
+import { initParticles, renderParticles, updateParticles } from './particles/administrador';
+import { setupRafagas } from './particles/rafagas';
 import { processInput, setupInput } from './game/input';
 import { updatePhysics } from './game/physics';
 import { checkCollisions } from './game/collision';
@@ -74,6 +76,7 @@ function update(dt: number): void {
   updatePhysics(dt);
   checkCollisions();
   updateExplosion(dt);
+  updateParticles(dt);
 }
 
 // Dibuja todo lo que se ve en un cuadro
@@ -102,6 +105,7 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
   }
 
   drawBillboards(gl, ff, meshes.billboard, textures.bush);
+  renderParticles(gl, ff);
   drawHud(gl, ff, hud);
 }
 
@@ -131,6 +135,8 @@ async function run(canvas: HTMLCanvasElement): Promise<void> {
   };
   const hud = createHud(gl, textures);
   createTank(meshes, textures.camo);
+  const particleTextures = initParticles(gl);
+  setupRafagas(particleTextures);
 
   setupInput();
   resetState();
