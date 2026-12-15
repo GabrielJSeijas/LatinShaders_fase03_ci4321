@@ -120,10 +120,10 @@ src/render/
   skybox.ts                   cielo con nubes y colinas
   obstacles.ts                bloques de alfabeto (una textura por cara)
   toyTextures.ts              texturas de los bloques y del plástico, por código
-  billboards.ts               arbustos (billboards cilíndricos)
+  billboards.ts               soldaditos (billboards cilíndricos)
   hud.ts                      interfaz 2D, font mapping y mira
   texture.ts                  carga de texturas
-  patio.ts                    texturas de tablas, alfombra, cerca, arbustos y sombras
+  patio.ts                    texturas de tablas, alfombra, cerca, soldaditos y sombras
   scene.ts                    iluminación, patio y sombras de contacto
   targets.ts                  globos y pelota
   preview.ts                  vista previa de trayectoria
@@ -162,11 +162,15 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
   así se desliza por las paredes.
 - El skybox es una esfera centrada en la cámara que se dibuja primero, sin escribir
   profundidad.
-- Las texturas del patio se dibujan una vez en canvas 2D al arrancar. Las tablas y la
-  cerca se repiten con la matriz de textura de FF. Las marcas forman parte de la alfombra.
-  Las sombras son manchas suaves en el suelo que desaparecen con cada objeto.
-- Los arbustos giran en Y para mirar a la cámara. En la cenital además se inclinan hacia
-  ella. No colisionan con nada.
+- La madera del piso usa una versión de 128 × 128 píxeles de la textura del curso.
+  De cerca, `NEAREST` conserva los píxeles. De lejos, los mipmaps reducen el parpadeo.
+  Las tablas y la cerca se repiten con la matriz de textura de FF.
+- La alfombra, la cerca y las sombras se dibujan en Canvas 2D al arrancar. Las marcas
+  forman parte de la alfombra. Las sombras desaparecen con cada objeto.
+- Los 12 soldaditos comparten un PNG transparente de 40 × 32 píxeles con filtro `NEAREST`.
+  Cada uno usa el mismo plano de dos triángulos que usaban los arbustos.
+  El plano gira sobre el eje Y para mirar a la cámara y se inclina en la vista cenital.
+  Conservamos las posiciones y escalas de los arbustos. Son adornos sin colisiones.
 - Las partículas van después de la escena opaca y antes de la interfaz, sin escribir
   profundidad. Las de mezcla alpha se ordenan de lejos a cerca dentro de cada sistema.
 - FF corre con `debug: true` y la consola tiene que quedar limpia.
@@ -179,10 +183,12 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
 
 ## Créditos de los recursos
 
-- `bush.png`, `camo.png` y `Wood_07-512x512.png` son recursos de la fase 2 del repositorio del curso
-  ([jorge-codes/computer-graphics-usb](https://github.com/jorge-codes/computer-graphics-usb),
-  `lab/05_texture_webgl`). El curso indica que sus autores no se conocen. Ya no se usan.
-- Las texturas de partículas, bloques, plástico, cielo y patio son propias, dibujadas por código.
+- `soldadito.png` adapta un personaje de [Tiny Battle](https://kenney.nl/assets/tiny-battle)
+  de Kenney, con licencia CC0.
+- `madera.png` deriva de `Wood_07-512x512.png` del [laboratorio de texturas del curso](https://github.com/jorge-codes/computer-graphics-usb/tree/0f72e75370ccb6a8d3c1cf5958c459aa64c4fc4e/ci4321-computer-graphics-i/lab/06_texture_webgl).
+  De ahí también vienen `bush.png` y `camo.png`, que se usaban en la fase 2.
+- En los [créditos de la fase 3](docs/creditos.md) se detallan las adaptaciones y las
+  texturas que se dibujan por código.
 - `BoldPixels-white.png`: fuente BoldPixels, tomada del repositorio del curso.
 - `power-cell.png` y `crosshair.png`: texturas propias, generadas con un script. El cielo
   anterior, `sky.png`, se conserva entre los archivos de la fase 2.

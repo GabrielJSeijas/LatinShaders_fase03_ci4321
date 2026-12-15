@@ -104,7 +104,7 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
     drawPreview(gl, ff, preview);
   }
 
-  drawBillboards(gl, ff, meshes.billboard, textures.patio.bush);
+  drawBillboards(gl, ff, meshes.billboard, textures.patio.soldier);
   renderParticles(gl, ff);
   drawHud(gl, ff, hud);
 }
@@ -125,7 +125,7 @@ async function run(canvas: HTMLCanvasElement): Promise<void> {
   const preview = createPreview(gl);
 
   const textures: Textures = {
-    patio: createPatio(gl),
+    patio: await createPatio(gl),
     sky: createSky(gl),
     font: await loadTexture(gl, fontUrl, { filter: gl.NEAREST }),
     powerCell: await loadTexture(gl, powerCellUrl, { filter: gl.NEAREST }),

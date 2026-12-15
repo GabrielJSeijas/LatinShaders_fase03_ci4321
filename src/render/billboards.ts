@@ -1,4 +1,4 @@
-// Aqui estan los arbustos que miran a la camara
+// Aqui estan los soldaditos que miran a la camara
 import { mat3, mat4, vec3 } from 'gl-matrix';
 import { COLOR_WHITE } from '../constants';
 import { createMesh } from '../geometry/mesh';
@@ -8,11 +8,11 @@ import { LIGHTING, TEXTURE_2D } from '../vendor/ff/ff';
 import type { FixedFunction } from '../vendor/ff/ff';
 import { cameraEye } from './camera';
 
-const BUSH_ASPECT = 256 / 204;
+const SOLDIER_ASPECT = 256 / 204;
 const SINK = 0.05;
 
-type Bush = { x: number; z: number; height: number };
-const BUSHES: readonly Bush[] = [
+type Soldier = { x: number; z: number; height: number };
+const SOLDIERS: readonly Soldier[] = [
   { x: -9, z: -2, height: 1.6 },
   { x: 11, z: -7, height: 2.0 },
   { x: -12, z: -16, height: 1.8 },
@@ -27,9 +27,9 @@ const BUSHES: readonly Bush[] = [
   { x: -22, z: -5, height: 1.8 },
 ];
 
-const order: number[] = BUSHES.map((_, i) => i);
-const distSq: number[] = BUSHES.map(() => 0);
-// Ordena los arbustos del mas lejos al mas cerca
+const order: number[] = SOLDIERS.map((_, i) => i);
+const distSq: number[] = SOLDIERS.map(() => 0);
+// Ordena los soldaditos del mas lejos al mas cerca
 const byFarthest = (a: number, b: number): number => distSq[b] - distSq[a];
 
 const model = mat4.create();
@@ -37,7 +37,7 @@ const normalMatrix = mat3.create();
 const position = vec3.create();
 const scaling = vec3.create();
 
-// Crea el cuadrado donde va el arbusto
+// Crea el cuadrado donde va el soldadito
 export function createBillboardMesh(gl: WebGL2RenderingContext): Mesh {
   const vertices = new Float32Array([
     -0.5, 0, 0,  0, 0, 1,  0, 0,
@@ -49,13 +49,13 @@ export function createBillboardMesh(gl: WebGL2RenderingContext): Mesh {
   return createMesh(gl, vertices, indices);
 }
 
-// Gira los arbustos hacia la camara y los dibuja
-export function drawBillboards(gl: WebGL2RenderingContext, ff: FixedFunction, quad: Mesh, bush: WebGLTexture): void {
+// Gira los soldaditos hacia la camara y los dibuja
+export function drawBillboards(gl: WebGL2RenderingContext, ff: FixedFunction, quad: Mesh, soldier: WebGLTexture): void {
   const eye = cameraEye();
 
-  for (let i = 0; i < BUSHES.length; i++) {
-    const dx = eye[0] - BUSHES[i].x;
-    const dz = eye[2] - BUSHES[i].z;
+  for (let i = 0; i < SOLDIERS.length; i++) {
+    const dx = eye[0] - SOLDIERS[i].x;
+    const dz = eye[2] - SOLDIERS[i].z;
     distSq[i] = dx * dx + dz * dz;
   }
   order.sort(byFarthest);
@@ -63,16 +63,16 @@ export function drawBillboards(gl: WebGL2RenderingContext, ff: FixedFunction, qu
   ff.disable(LIGHTING);
   ff.enable(TEXTURE_2D);
   ff.setColor(COLOR_WHITE);
-  gl.bindTexture(gl.TEXTURE_2D, bush);
+  gl.bindTexture(gl.TEXTURE_2D, soldier);
   gl.bindVertexArray(quad.vao);
   gl.depthMask(false);
 
   for (const i of order) {
-    const b = BUSHES[i];
+    const b = SOLDIERS[i];
     const dx = eye[0] - b.x;
     const dz = eye[2] - b.z;
     vec3.set(position, b.x, -SINK, b.z);
-    vec3.set(scaling, b.height * BUSH_ASPECT, b.height, 1);
+    vec3.set(scaling, b.height * SOLDIER_ASPECT, b.height, 1);
     mat4.fromTranslation(model, position);
     mat4.rotateY(model, model, Math.atan2(dx, dz));
     if (state.cameraMode === 1) {
