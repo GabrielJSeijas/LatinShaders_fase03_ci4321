@@ -42,6 +42,8 @@ export const state = {
   targets: [] as Target[],
   cameraMode: 0 as CameraMode,
   score: 0,
+  weather: 'off' as 'off' | 'leaves' | 'rain',
+  swarmEnabled: false,
   colorIndex: 0,
   resetCount: 0,
 };
@@ -58,6 +60,8 @@ export function resetState(): void {
   state.power = 1;
   state.cameraMode = 0;
   state.score = 0;
+  state.weather = 'off';
+  state.swarmEnabled = false;
   state.colorIndex = 0;
 
   state.projectile.flying = false;
