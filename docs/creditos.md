@@ -1,4 +1,4 @@
-# Créditos de los recursos (parte A, fase 3)
+# Créditos de los recursos de la fase 3
 
 ## Imágenes adaptadas
 
@@ -19,6 +19,7 @@
 | Recurso | Autor | Origen |
 | --- | --- | --- |
 | Texturas de partículas (círculo, estrella, papelito) | El equipo | `src/particles/texturas.ts`, canvas 2D |
+| Hoja, gota y luz de luciérnaga | El equipo con asistencia de IA | `src/particles/texturas.ts`, Canvas 2D con trazos y degradados |
 | Bloques de madera, plástico y calcomanía de estrella | El equipo | `src/render/toyTextures.ts`, canvas 2D |
 | Alfombra, sombras y cerca | El equipo | `src/render/patio.ts`, canvas 2D |
 | Nubes y colinas | El equipo | `src/render/skybox.ts`, canvas 2D |

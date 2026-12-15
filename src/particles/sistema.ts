@@ -37,10 +37,14 @@ export type Particle = {
   life: number;  // segundos que va a durar
   tint: RGBA;    // color propio, multiplica al color del sistema
   depth: number; // lo usa el dibujo para ordenar
+  phase: number; // desfase individual, se conserva al ordenar por profundidad
+  rotation: number;
+  opacity: number;
 };
 
 const WHITE: RGBA = [1, 1, 1, 1];
 const DEG_TO_RAD = Math.PI / 180;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 // Temporales para no crear vectores en cada particula
 const axis = vec3.create();
@@ -67,7 +71,10 @@ export class ParticleSystem {
     vec3.set(this.direction, ...config.direction);
     // Se crean todas una sola vez y despues se reutilizan
     for (let i = 0; i < config.maxParticles; i++) {
-      this.particles.push({ alive: false, pos: vec3.create(), vel: vec3.create(), age: 0, life: 0, tint: WHITE, depth: 0 });
+      this.particles.push({
+        alive: false, pos: vec3.create(), vel: vec3.create(), age: 0, life: 0, tint: WHITE, depth: 0,
+        phase: (i * GOLDEN_ANGLE) % (2 * Math.PI), rotation: 0, opacity: 1,
+      });
     }
   }
 
@@ -111,6 +118,8 @@ export class ParticleSystem {
 
     p.alive = true;
     p.age = 0;
+    p.rotation = 0;
+    p.opacity = 1;
     p.life = randomIn(c.life);
     p.tint = c.palette ? c.palette[Math.floor(Math.random() * c.palette.length)] : WHITE;
 

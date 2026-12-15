@@ -1,16 +1,19 @@
-// Texturas dibujadas por codigo, mientras no esten las imagenes
+// Texturas dibujadas por codigo.
 import { TEXTURE_UNIT } from '../vendor/ff/ff';
 
 export type ParticleTextures = {
   readonly circle: WebGLTexture;
   readonly star: WebGLTexture;
   readonly square: WebGLTexture;
+  readonly leaf: WebGLTexture;
+  readonly drop: WebGLTexture;
+  readonly firefly: WebGLTexture;
 };
 
 const SIZE = 64;
 const HALF = SIZE / 2;
 
-// Dibuja en un canvas 2D y lo sube como textura. Siempre en blanco, el color lo pone setColor
+// Dibuja en un canvas 2D. El color de la particula multiplica los tonos de la textura.
 function makeTexture(gl: WebGL2RenderingContext, draw: (ctx: CanvasRenderingContext2D) => void): WebGLTexture {
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
@@ -59,10 +62,43 @@ function drawSquare(ctx: CanvasRenderingContext2D): void {
   ctx.fillRect(-22, -16, 44, 32);
 }
 
+function drawLeaf(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = 'white';
+  ctx.fill(new Path2D('M9 53 Q3 8 57 5 Q58 58 9 53'));
+  ctx.fillStyle = '#bc874a';
+  ctx.fill(new Path2D('M9 53 Q58 58 57 5 Q28 42 9 53'));
+  ctx.strokeStyle = '#9c743e';
+  ctx.lineWidth = 4;
+  ctx.stroke(new Path2D('M3 61 Q18 45 45 21'));
+}
+
+function drawDrop(ctx: CanvasRenderingContext2D): void {
+  const streak = ctx.createLinearGradient(0, 0, 0, SIZE);
+  streak.addColorStop(0, '#ffffff00');
+  streak.addColorStop(1, 'white');
+  ctx.strokeStyle = streak;
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.stroke(new Path2D('M29 2 L35 61'));
+}
+
+function drawFirefly(ctx: CanvasRenderingContext2D): void {
+  const glow = ctx.createRadialGradient(HALF, HALF, 0, HALF, HALF, HALF);
+  glow.addColorStop(0, '#ffffef');
+  glow.addColorStop(0.2, '#fffda9');
+  glow.addColorStop(0.28, '#ffdf3488');
+  glow.addColorStop(1, '#ffeb0000');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+}
+
 export function createParticleTextures(gl: WebGL2RenderingContext): ParticleTextures {
   return {
     circle: makeTexture(gl, drawCircle),
     star: makeTexture(gl, drawStar),
     square: makeTexture(gl, drawSquare),
+    leaf: makeTexture(gl, drawLeaf),
+    drop: makeTexture(gl, drawDrop),
+    firefly: makeTexture(gl, drawFirefly),
   };
 }

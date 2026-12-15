@@ -47,7 +47,9 @@ Y abrir `http://localhost:5173` en el navegador.
 | <kbd>Espacio</kbd> | Disparar (si no hay una bala en el aire) |
 | <kbd>C</kbd> | Cambiar de cámara: tercera persona, cenital, primera persona |
 | <kbd>V</kbd> | Cambiar el color del tanque |
-| <kbd>R</kbd> | Reiniciar el juego |
+| <kbd>T</kbd> | Cambiar el clima (apagado → hojas → lluvia → apagado) |
+| <kbd>G</kbd> | Encender o apagar el enjambre de luciérnagas |
+| <kbd>R</kbd> | Reiniciar la partida, despejar el patio y apagar el enjambre |
 | <kbd>E</kbd> | Explosión de prueba delante del tanque |
 
 ## Efectos de partículas
@@ -58,6 +60,12 @@ Y abrir `http://localhost:5173` en el navegador.
 | Ráfagas | Confeti, estrellas, pedazos y brasas al reventar un globo | Acertarle a un globo, o <kbd>E</kbd> |
 | Ráfagas | El tanque explota con brasas y humo | Subir el cañón casi vertical, disparar y quedarse quieto |
 | Estelas | Humo y estrellitas detrás de la pelota | <kbd>Espacio</kbd> |
+| Clima | Hojas que se balancean con el viento o gotas de lluvia | <kbd>T</kbd> una o dos veces desde el inicio |
+| Enjambres | Luciérnagas que siguen un punto móvil y se separan entre sí | <kbd>G</kbd> y luego <kbd>C</kbd> para observarlas desde arriba |
+
+El clima y el enjambre empiezan apagados y se pueden combinar. Para probarlos, pulsa
+**T**, **G** y otra vez **T**. Las hojas se sustituyen por lluvia y las luciérnagas siguen
+volando. Otra pulsación de **T** deja solo el enjambre.
 
 Además el tamaño y la transparencia de las partículas y el cambio de cámara usan
 interpolaciones no lineales (`src/util/easing.ts`).
@@ -106,9 +114,11 @@ src/main.ts                   arranque de WebGL, carga de texturas y game loop
 src/particles/
   sistema.ts                  configuración y movimiento de las partículas
   administrador.ts            registro de sistemas y dibujo con billboard esférico
-  texturas.ts                 círculo, estrella y papelito dibujados por código
+  texturas.ts                 texturas de partículas dibujadas con Canvas 2D
   rafagas.ts                  disparo, globo reventado y explosión del tanque
   estelas.ts                  rastro de la pelota
+  clima.ts                    hojas, viento y lluvia
+  enjambre.ts                 luciérnagas con llegada y separación
 src/util/easing.ts            interpolaciones no lineales
 src/constants.ts              tamaño del canvas, layout del vértice y paleta
 src/state.ts                  estado del juego y posiciones de los obstáculos
@@ -174,6 +184,24 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
 - Las partículas van después de la escena opaca y antes de la interfaz, sin escribir
   profundidad. Las de mezcla alpha se ordenan de lejos a cerca dentro de cada sistema.
 - FF corre con `debug: true` y la consola tiene que quedar limpia.
+
+### Clima y enjambre
+
+El clima usa un volumen de 36 × 12 × 36 unidades alrededor del jugador. Al activarlo se
+distribuyen 240 hojas u 800 gotas a distintas alturas. Cuando una partícula cruza el
+suelo, vuelve arriba y conserva la fracción del recorrido que hizo después del cruce.
+Las hojas oscilan y giran con un desfase individual. Las gotas caen más rápido.
+
+Las 30 luciérnagas siguen un punto que recorre un ocho delante del tanque. El callback
+`onUpdate` de cada luciérnaga combina dos comportamientos de *steering*.
+
+- **Llegada (arrive).** La velocidad deseada disminuye al entrar en un radio de tres
+  unidades alrededor del punto guía.
+- **Separación.** Cada vecina a menos de 1,2 unidades aporta un empuje en dirección
+  contraria. El empuje aumenta cuando disminuye la distancia.
+
+El sistema limita la rapidez a siete unidades por segundo y suaviza los giros en función
+del tiempo transcurrido.
 
 ## Problemas frecuentes
 

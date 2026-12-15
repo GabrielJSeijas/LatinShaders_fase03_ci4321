@@ -22,7 +22,7 @@ const AIM_SPEED_BY_POWER: readonly number[] = [1, 0.6, 0.35];
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 
-const ACTIONS = new Set(['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3', 'KeyF', 'Space', 'KeyR', 'KeyC', 'KeyV']);
+const ACTIONS = new Set(['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3', 'KeyF', 'Space', 'KeyR', 'KeyC', 'KeyV', 'KeyT', 'KeyG']);
 
 const held = new Set<string>();
 const pressed: string[] = [];
@@ -107,6 +107,12 @@ function handleAction(code: string): void {
       break;
     case 'KeyV':
       state.colorIndex = (state.colorIndex + 1) % TANK_COLORS.length;
+      break;
+    case 'KeyT':
+      state.weather = state.weather === 'off' ? 'leaves' : state.weather === 'leaves' ? 'rain' : 'off';
+      break;
+    case 'KeyG':
+      state.swarmEnabled = !state.swarmEnabled;
       break;
     case 'KeyR':
       resetState();

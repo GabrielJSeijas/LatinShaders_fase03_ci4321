@@ -28,6 +28,8 @@ import { resetState } from './state';
 import { initParticles, renderParticles, updateParticles } from './particles/administrador';
 import { setupRafagas, updateRafagas } from './particles/rafagas';
 import { setupEstelas, updateEstelas } from './particles/estelas';
+import { setupClima, updateClima } from './particles/clima';
+import { setupEnjambre, updateEnjambre } from './particles/enjambre';
 import { processInput, setupInput } from './game/input';
 import { updatePhysics } from './game/physics';
 import { checkCollisions } from './game/collision';
@@ -76,6 +78,8 @@ function update(dt: number): void {
   updateExplosion();
   updateRafagas(dt);
   updateEstelas();
+  updateClima();
+  updateEnjambre(dt);
   updateCameraTransition(dt);
   updateParticles(dt);
 }
@@ -137,6 +141,8 @@ async function run(canvas: HTMLCanvasElement): Promise<void> {
   const particleTextures = initParticles(gl);
   setupRafagas(particleTextures);
   setupEstelas(particleTextures);
+  setupClima(particleTextures);
+  setupEnjambre(particleTextures);
 
   setupInput();
   resetState();

@@ -57,6 +57,7 @@ const byDepth = (a: Particle, b: Particle): number => a.depth - b.depth;
 
 // Dibuja las particulas de un sistema
 function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: ParticleSystem, view: mat4): void {
+  if (!system.particles.some((p) => p.alive)) return;
   const c = system.config;
 
   // Las filas de la parte de rotacion de la vista son los ejes de la camara en el mundo
@@ -77,7 +78,9 @@ function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: Parti
   gl.bindTexture(gl.TEXTURE_2D, c.texture);
 
   for (const p of system.particles) {
-    if (!p.alive) continue;
+    if (!p.alive || p.opacity <= 0) continue;
+    // Un billboard es paralelo a la pantalla. Todos sus vertices tienen la misma profundidad.
+    if (fx * p.pos[0] + fy * p.pos[1] + fz * p.pos[2] + view[14] >= 0) continue;
     const t = p.age / p.life; // 0 al nacer, 1 al morir
 
     // El tamano y la transparencia pueden seguir una curva de easing
@@ -89,6 +92,7 @@ function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: Parti
       const b = c.colorEnd[k] ?? 1;
       color[k] = (a + (b - a) * (k === 3 ? alphaT : t)) * (p.tint[k] ?? 1);
     }
+    color[3] *= p.opacity;
     ff.setColor(color);
 
     // Billboard esferico: las columnas de la matriz son los ejes de la camara
@@ -98,6 +102,7 @@ function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: Parti
       fx, fy, fz, 0,
       p.pos[0], p.pos[1], p.pos[2], 1,
     );
+    if (p.rotation) mat4.rotateZ(model, model, p.rotation);
     const size = c.sizeStart + (c.sizeEnd - c.sizeStart) * sizeT;
     vec3.set(scaling, size, size, size);
     mat4.scale(model, model, scaling);
