@@ -1,4 +1,4 @@
-// Estrellas al disparar y al acertar. Un poco de humo si cae sobre el tanque.
+// Estrellas al disparar y al acertar. La explosion original esta en render/explosion.ts.
 import { vec3 } from 'gl-matrix';
 import { isTurretDestroyed } from '../render/explosion';
 import { muzzleTransform } from '../render/turret';
@@ -10,9 +10,7 @@ import type { ParticleTextures } from './texturas';
 
 let shotStars: ParticleSystem;
 let stars: ParticleSystem;
-let smoke: ParticleSystem;
 let wasFlying = false;
-let wasDestroyed = false;
 const wasAlive: boolean[] = [];
 const muzzle = { pos: vec3.create(), dir: vec3.create() };
 const point = vec3.create();
@@ -48,14 +46,6 @@ export function setupRafagas(textures: ParticleTextures): void {
     colorStart: [1, 0.9, 0.2, 1], colorEnd: [1, 0.9, 0.2, 0],
     area: [0, 0, 0], alphaEase: easeInCubic,
   });
-  smoke = addSystem({
-    texture: textures.circle, maxParticles: 12, blend: 'alpha',
-    rate: 0, burst: 6, life: [0.8, 1.3], speed: [0.3, 0.8],
-    direction: [0, 1, 0], coneDeg: 35, gravity: -0.2, drag: 0,
-    sizeStart: 0.4, sizeEnd: 0.8,
-    colorStart: [0.5, 0.5, 0.5, 0.4], colorEnd: [0.5, 0.5, 0.5, 0],
-    area: [0.3, 0.1, 0.3],
-  });
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'KeyE' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
     const yaw = state.tank.yawDeg * Math.PI / 180;
@@ -85,8 +75,5 @@ export function updateRafagas(): void {
   const shot = !wasFlying && (flying || popped);
   if (shot && !destroyed) shotEffect();
 
-  if (destroyed && !wasDestroyed) burstAt(smoke, state.projectile.pos);
-
   wasFlying = flying;
-  wasDestroyed = destroyed;
 }

@@ -2,8 +2,8 @@
 
 Juego 3D en WebGL2 y TypeScript, ambientado en un patio con juguetes que cobran vida. Un
 tanque de juguete dispara pelotas a tres globos entre bloques de alfabeto. Los efectos salen
-de un solo sistema de partículas propio, con billboards esféricos, que se reutiliza con
-distintas configuraciones.
+de un sistema de partículas con billboards esféricos, que se reutiliza con distintas
+configuraciones. La explosión original del tanque conserva sus 28 bolitas en 3D.
 
 El patio tiene un piso de madera y una alfombra con marcas cada cinco unidades. La vista
 cenital encuadra los tres globos al inicio. Con **V** cambia el color del plástico y la
@@ -58,9 +58,8 @@ Y abrir `http://localhost:5173` en el navegador.
 | --- | --- | --- |
 | Ráfagas | Tres estrellas al disparar | <kbd>Espacio</kbd> |
 | Ráfagas | Ocho estrellas al reventar un globo | Acertarle a un globo, o <kbd>E</kbd> |
-| Ráfagas | Seis círculos de humo cuando la pelota cae sobre el tanque | Subir el cañón casi vertical, disparar y quedarse quieto |
+| Explosión original | 28 bolitas de colores cuando la pelota cae sobre el tanque | Subir el cañón casi vertical, disparar y quedarse quieto |
 | Estelas | Humo y estrellitas detrás de la pelota | <kbd>Espacio</kbd> |
-
 | Clima | 60 hojas o 180 gotas | <kbd>T</kbd> una o dos veces |
 | Enjambres | 12 puntos amarillos que se siguen y se separan | <kbd>G</kbd> |
 
@@ -114,7 +113,7 @@ src/particles/
   sistema.ts                  configuración y movimiento de las partículas
   administrador.ts            registro de sistemas y dibujo con billboard esférico
   texturas.ts                 círculo, estrella, hoja y gota dibujados por código
-  rafagas.ts                  disparo, globo reventado y explosión del tanque
+  rafagas.ts                  estrellas al disparar y reventar globos
   estelas.ts                  rastro de la pelota
   clima.ts                    hojas y lluvia con reciclaje
   enjambre.ts                 llegada y separación de 12 luciérnagas
@@ -136,7 +135,7 @@ src/render/
   scene.ts                    iluminación, patio y sombras de contacto
   targets.ts                  globos y pelota
   preview.ts                  vista previa de trayectoria
-  explosion.ts                detecta cuando la bala te cae encima
+  explosion.ts                explosión original del tanque y sus bolitas
 src/game/
   input.ts                    teclado y movimiento
   physics.ts                  tiro parabólico con paso fijo
@@ -201,7 +200,8 @@ La rapidez se limita a dos unidades por segundo. Los puntos tienen tamaño y col
 constantes.
 
 Las ráfagas usan tres estrellas al disparar y ocho al acertar. Cuando la pelota cae
-sobre el tanque salen seis círculos de humo. El rastro de la pelota deja un círculo
+sobre el tanque salen las 28 bolitas de colores de la explosión original.
+Rebotan en el suelo y desaparecen en 1,5 segundos. El rastro de la pelota deja un círculo
 pequeño cada 0,65 unidades y una estrella cada cuatro emisiones. Conservamos el patio
 y reducimos las cantidades y las reglas de los efectos para poder explicarlos con
 ejemplos cortos.
@@ -218,8 +218,9 @@ ejemplos cortos.
   de Kenney, con licencia CC0.
 - `madera.png` deriva de `Wood_07-512x512.png` del [laboratorio de texturas del curso](https://github.com/jorge-codes/computer-graphics-usb/tree/0f72e75370ccb6a8d3c1cf5958c459aa64c4fc4e/ci4321-computer-graphics-i/lab/06_texture_webgl).
   De ahí también vienen `bush.png` y `camo.png`, que se usaban en la fase 2.
-- En los [créditos de la fase 3](docs/creditos.md) se detallan las adaptaciones y las
-  texturas que se dibujan por código.
+- El laboratorio indica que se desconoce el autor original de la textura de madera.
+- Las texturas de partículas, bloques, plástico, alfombra, cerca y cielo se dibujan
+  por código con Canvas 2D.
 - `BoldPixels-white.png`: fuente BoldPixels, tomada del repositorio del curso.
 - `power-cell.png` y `crosshair.png`: texturas propias, generadas con un script. El cielo
   anterior, `sky.png`, se conserva entre los archivos de la fase 2.
