@@ -47,17 +47,24 @@ Y abrir `http://localhost:5173` en el navegador.
 | <kbd>Espacio</kbd> | Disparar (si no hay una bala en el aire) |
 | <kbd>C</kbd> | Cambiar de cámara: tercera persona, cenital, primera persona |
 | <kbd>V</kbd> | Cambiar el color del tanque |
-| <kbd>R</kbd> | Reiniciar el juego |
-| <kbd>E</kbd> | Explosión de prueba delante del tanque |
+| <kbd>T</kbd> | Alternar apagado, hojas y lluvia |
+| <kbd>G</kbd> | Encender o apagar las luciérnagas |
+| <kbd>R</kbd> | Reiniciar el juego y apagar clima y enjambre |
+| <kbd>E</kbd> | Estrellas de prueba delante del tanque |
 
 ## Efectos de partículas
 
 | Familia | Efecto | Cómo verlo |
 | --- | --- | --- |
-| Ráfagas | Destello y chispas al disparar | <kbd>Espacio</kbd> |
-| Ráfagas | Confeti, estrellas, pedazos y brasas al reventar un globo | Acertarle a un globo, o <kbd>E</kbd> |
-| Ráfagas | El tanque explota con brasas y humo | Subir el cañón casi vertical, disparar y quedarse quieto |
+| Ráfagas | Tres estrellas al disparar | <kbd>Espacio</kbd> |
+| Ráfagas | Ocho estrellas al reventar un globo | Acertarle a un globo, o <kbd>E</kbd> |
+| Ráfagas | Seis círculos de humo cuando la pelota cae sobre el tanque | Subir el cañón casi vertical, disparar y quedarse quieto |
 | Estelas | Humo y estrellitas detrás de la pelota | <kbd>Espacio</kbd> |
+
+| Clima | 60 hojas o 180 gotas | <kbd>T</kbd> una o dos veces |
+| Enjambres | 12 puntos amarillos que se siguen y se separan | <kbd>G</kbd> |
+
+El clima y el enjambre empiezan apagados. Se pueden combinar. **R** limpia ambos.
 
 Además el tamaño y la transparencia de las partículas y el cambio de cámara usan
 interpolaciones no lineales (`src/util/easing.ts`).
@@ -106,9 +113,11 @@ src/main.ts                   arranque de WebGL, carga de texturas y game loop
 src/particles/
   sistema.ts                  configuración y movimiento de las partículas
   administrador.ts            registro de sistemas y dibujo con billboard esférico
-  texturas.ts                 círculo, estrella y papelito dibujados por código
+  texturas.ts                 círculo, estrella, hoja y gota dibujados por código
   rafagas.ts                  disparo, globo reventado y explosión del tanque
   estelas.ts                  rastro de la pelota
+  clima.ts                    hojas y lluvia con reciclaje
+  enjambre.ts                 llegada y separación de 12 luciérnagas
 src/util/easing.ts            interpolaciones no lineales
 src/constants.ts              tamaño del canvas, layout del vértice y paleta
 src/state.ts                  estado del juego y posiciones de los obstáculos
@@ -174,6 +183,28 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
 - Las partículas van después de la escena opaca y antes de la interfaz, sin escribir
   profundidad. Las de mezcla alpha se ordenan de lejos a cerca dentro de cada sistema.
 - FF corre con `debug: true` y la consola tiene que quedar limpia.
+
+### Efectos sencillos
+
+Las hojas son polígonos de un solo color y las gotas son rayitas azules. Las texturas
+miden 32 × 32 píxeles. El clima ocupa una caja de 24 × 8 × 24 unidades alrededor del
+jugador. Al cruzar el piso, cada partícula vuelve arriba. Una onda seno mueve las hojas
+de lado a lado. La lluvia cae recta, a una rapidez entre 7 y 9 unidades por segundo.
+
+El enjambre tiene 12 puntos amarillos. Su destino se mueve despacio de un lado a otro
+delante del tanque. En `onUpdate` se aplican dos comportamientos de dirección.
+
+- Llegada. La velocidad deseada disminuye dentro de un radio de tres unidades.
+- Separación. Cada vecina a menos de una unidad aporta un empuje hacia afuera.
+
+La rapidez se limita a dos unidades por segundo. Los puntos tienen tamaño y color
+constantes.
+
+Las ráfagas usan tres estrellas al disparar y ocho al acertar. Cuando la pelota cae
+sobre el tanque salen seis círculos de humo. El rastro de la pelota deja un círculo
+pequeño cada 0,65 unidades y una estrella cada cuatro emisiones. Conservamos el patio
+y reducimos las cantidades y las reglas de los efectos para poder explicarlos con
+ejemplos cortos.
 
 ## Problemas frecuentes
 

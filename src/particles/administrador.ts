@@ -78,6 +78,8 @@ function drawSystem(gl: WebGL2RenderingContext, ff: FixedFunction, system: Parti
 
   for (const p of system.particles) {
     if (!p.alive) continue;
+    // No dibuja planos pegados a la camara ni detras de ella.
+    if (fx * p.pos[0] + fy * p.pos[1] + fz * p.pos[2] + view[14] > -1) continue;
     const t = p.age / p.life; // 0 al nacer, 1 al morir
 
     // El tamano y la transparencia pueden seguir una curva de easing

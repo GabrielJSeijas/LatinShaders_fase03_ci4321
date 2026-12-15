@@ -9,7 +9,7 @@ import { addSystem } from './administrador';
 import type { ParticleSystem } from './sistema';
 import type { ParticleTextures } from './texturas';
 
-const SPACING = 0.22;      // una bolita de humo cada tantas unidades recorridas
+const SPACING = 0.65;      // una bolita de humo cada tantas unidades recorridas
 const STAR_EVERY = 4;      // una estrellita cada tantas bolitas
 const NEAR_CAMERA = 2.5;   // en primera persona no se pone humo pegado a la camara
 
@@ -27,19 +27,19 @@ const muzzle = { pos: vec3.create(), dir: vec3.create() };
 
 export function setupEstelas(textures: ParticleTextures): void {
   puffs = addSystem({
-    texture: textures.circle, maxParticles: 300, blend: 'alpha',
-    rate: 0, burst: 1, life: [0.7, 1], speed: [0, 0.25],
+    texture: textures.circle, maxParticles: 60, blend: 'alpha',
+    rate: 0, burst: 1, life: [0.35, 0.6], speed: [0, 0.25],
     direction: [0, 1, 0], coneDeg: 180, gravity: -0.3, drag: 1,
-    sizeStart: 0.28, sizeEnd: 0.75,
-    colorStart: [1, 1, 1, 0.75], colorEnd: [0.85, 0.85, 0.9, 0],
+    sizeStart: 0.12, sizeEnd: 0.3,
+    colorStart: [0.8, 0.8, 0.8, 0.3], colorEnd: [0.85, 0.85, 0.9, 0],
     area: [0.03, 0.03, 0.03],
     sizeEase: easeOutCubic, alphaEase: easeInCubic,
   });
   stars = addSystem({
-    texture: textures.star, maxParticles: 80, blend: 'alpha',
+    texture: textures.star, maxParticles: 20, blend: 'alpha',
     rate: 0, burst: 1, life: [0.5, 0.8], speed: [0.3, 0.9],
     direction: [0, 1, 0], coneDeg: 180, gravity: 1, drag: 1,
-    sizeStart: 0.35, sizeEnd: 0.05,
+    sizeStart: 0.22, sizeEnd: 0.05,
     colorStart: [1, 0.95, 0.35, 1], colorEnd: [1, 0.75, 0.1, 0],
     area: [0.05, 0.05, 0.05],
     alphaEase: easeInCubic,
