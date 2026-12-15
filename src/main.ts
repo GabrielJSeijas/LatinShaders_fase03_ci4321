@@ -22,7 +22,7 @@ import { createHud, drawHud } from './render/hud';
 import type { Hud, HudTextures } from './render/hud';
 import { TEXTURE_2D } from './vendor/ff/ff';
 import { createPreview, drawPreview } from './render/preview';
-import { isTurretDestroyed, updateExplosion } from './render/explosion';
+import { drawExplosion, isTurretDestroyed, updateExplosion } from './render/explosion';
 import type { Preview } from './render/preview';
 import { resetState } from './state';
 import { initParticles, renderParticles, updateParticles } from './particles/administrador';
@@ -75,7 +75,7 @@ function update(dt: number): void {
   updateTank();
   updatePhysics(dt);
   checkCollisions();
-  updateExplosion();
+  updateExplosion(dt);
   updateRafagas();
   updateEstelas();
   updateClima();
@@ -104,6 +104,7 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
   }
 
   ff.disable(TEXTURE_2D);
+  drawExplosion(gl, ff, meshes.sphere);
   if (!destruido) {
     drawPreview(gl, ff, preview);
   }

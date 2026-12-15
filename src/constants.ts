@@ -24,6 +24,14 @@ export const COLOR_POWER_OFF: RGBA = [0.1, 0.28, 0.1, 1];
 export const COLOR_PREVIEW: RGBA = [1, 1, 1, 1];
 export const COLOR_WHITE: RGBA = [1, 1, 1, 1];
 
+export const COLOR_BLAST_FLASH: RGBA = [1, 0.95, 0.75, 1];
+export const COLOR_BLAST_PARTICLES: readonly RGBA[] = [
+  [1, 0.85, 0.3, 1],
+  [1, 0.55, 0.12, 1],
+  [0.85, 0.22, 0.08, 1],
+  [0.35, 0.33, 0.33, 1],
+];
+
 export const TANK_COLORS: readonly RGBA[] = [
   [0.51, 0.83, 0.24, 1],
   [1, 0.68, 0.1, 1],
