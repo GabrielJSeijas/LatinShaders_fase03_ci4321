@@ -11,7 +11,6 @@ export const UV_OFFSET_BYTES = 6 * 4;
 
 type RGBA = readonly [number, number, number, number];
 
-export const COLOR_GROUND: RGBA = [0.42, 0.28, 0.16, 1];
 export const COLOR_TURRET: RGBA = [0.22, 0.22, 0.24, 1];
 export const BALLOON_COLORS: readonly RGBA[] = [
   [0.95, 0.18, 0.2, 1],
@@ -24,11 +23,10 @@ export const COLOR_POWER_ON: RGBA = [0.45, 0.95, 0.4, 1];
 export const COLOR_POWER_OFF: RGBA = [0.1, 0.28, 0.1, 1];
 export const COLOR_PREVIEW: RGBA = [1, 1, 1, 1];
 export const COLOR_WHITE: RGBA = [1, 1, 1, 1];
-export const COLOR_GROUND_MARK: RGBA = [0.56, 0.40, 0.24, 1];
 
 export const TANK_COLORS: readonly RGBA[] = [
-  [0.55, 0.75, 0.45, 1],
-  [0.85, 0.7, 0.35, 1],
-  [0.45, 0.6, 0.9, 1],
-  [0.9, 0.4, 0.35, 1],
+  [0.51, 0.83, 0.24, 1],
+  [1, 0.68, 0.1, 1],
+  [0.19, 0.52, 0.99, 1],
+  [1, 0.26, 0.2, 1],
 ];

@@ -1,58 +1,72 @@
-// Aqui se dibuja el suelo y se pone la luz
-import { mat4, vec3 } from 'gl-matrix';
-import { COLOR_GROUND, COLOR_GROUND_MARK } from '../constants';
+﻿import { mat3, mat4 } from 'gl-matrix';
+import { COLOR_WHITE } from '../constants';
 import { drawMesh } from '../geometry/mesh';
 import type { Mesh } from '../geometry/mesh';
+import { ARENA_HALF, OBSTACLES, state } from '../state';
 import { LIGHTING } from '../vendor/ff/ff';
 import type { FixedFunction } from '../vendor/ff/ff';
-
-export const GLOBAL_AMBIENT = 0.25;
-export const LIGHT_DIFFUSE = 0.75;
-const LIGHT_POSITION: readonly [number, number, number, number] = [0.5, 1, 0.6, 0];
-
-export const GROUND_SIZE = 900;
-export const GROUND_THICKNESS = 0.2;
-export const GROUND_CENTER_Z = 0;
-
-export const DISTANCE_MARK_Z: readonly number[] = [-5, -10, -15, -20, -25, -30];
-export const SHOW_DISTANCE_MARKS = true;
-const MARK_WIDTH = 20;
-const MARK_DEPTH = 0.3;
-const MARK_HEIGHT = 0.06;
+import { RUG_CENTER_Z, RUG_LENGTH, RUG_WIDTH } from './patio';
+import type { Patio } from './patio';
 
 const model = mat4.create();
-const translation = vec3.create();
-const scaling = vec3.create();
+const PATIO_SIZE = 2 * (ARENA_HALF + 12);
+const floorUV = mat3.fromScaling(mat3.create(), [PATIO_SIZE / 16, PATIO_SIZE / 16]);
+const fenceUV = mat3.fromScaling(mat3.create(), [PATIO_SIZE / 2, 1]);
+const identity = mat3.create();
 
-// Pone la posicion y el tamano de una pieza
-function placeScaled(tx: number, ty: number, tz: number, sx: number, sy: number, sz: number): void {
-  vec3.set(translation, tx, ty, tz);
-  vec3.set(scaling, sx, sy, sz);
-  mat4.identity(model);
-  mat4.translate(model, model, translation);
-  mat4.scale(model, model, scaling);
-}
-
-// Prende la luz de la escena
 export function setupScene(ff: FixedFunction): void {
   ff.enable(LIGHTING);
-  ff.setGlobalAmbient([GLOBAL_AMBIENT, GLOBAL_AMBIENT, GLOBAL_AMBIENT, 1]);
+  ff.setGlobalAmbient([0.43, 0.43, 0.48, 1]);
   ff.setLight(0, {
-    position: LIGHT_POSITION,
-    diffuse: [LIGHT_DIFFUSE, LIGHT_DIFFUSE, LIGHT_DIFFUSE, 1],
+    position: [0.5, 1, 0.75, 0],
+    diffuse: [0.76, 0.73, 0.66, 1],
   });
   ff.enableLight(0);
-
 }
 
-// Dibuja el suelo y las marcas
-export function drawScene(gl: WebGL2RenderingContext, ff: FixedFunction, box: Mesh): void {
-  placeScaled(0, -GROUND_THICKNESS / 2, GROUND_CENTER_Z, GROUND_SIZE, GROUND_THICKNESS, GROUND_SIZE);
-  drawMesh(gl, ff, box, model, COLOR_GROUND);
+// Acuesta el quad de los arbustos. Su origen esta en el centro del borde inferior.
+function place(x: number, y: number, z: number, width: number, length: number, yaw = 0): void {
+  mat4.fromTranslation(model, [x, y, z]);
+  mat4.rotateY(model, model, yaw);
+  mat4.rotateX(model, model, -Math.PI / 2);
+  mat4.scale(model, model, [width, length, 1]);
+  mat4.translate(model, model, [0, -0.5, 0]);
+}
 
-  if (!SHOW_DISTANCE_MARKS) return;
-  for (const z of DISTANCE_MARK_Z) {
-    placeScaled(0, MARK_HEIGHT / 2, z, MARK_WIDTH, MARK_HEIGHT, MARK_DEPTH);
-    drawMesh(gl, ff, box, model, COLOR_GROUND_MARK);
+export function drawScene(gl: WebGL2RenderingContext, ff: FixedFunction, quad: Mesh, patio: Patio, destroyed: boolean): void {
+  ff.setTextureMatrix(floorUV);
+  place(0, -0.015, 0, PATIO_SIZE, PATIO_SIZE);
+  drawMesh(gl, ff, quad, model, COLOR_WHITE, patio.floor);
+  gl.depthMask(false);
+  // La cerca queda fuera del recorrido de las tres camaras.
+  ff.disable(LIGHTING);
+  ff.setColor(COLOR_WHITE);
+  ff.setTextureMatrix(fenceUV);
+  for (let i = 0; i < 4; i++) {
+    mat4.fromYRotation(model, i * Math.PI / 2);
+    mat4.translate(model, model, [0, -0.015, -PATIO_SIZE / 2]);
+    mat4.scale(model, model, [PATIO_SIZE, 3.6, 1]);
+    drawMesh(gl, ff, quad, model, COLOR_WHITE, patio.fence);
   }
+  ff.enable(LIGHTING);
+  ff.setTextureMatrix(identity);
+
+  // Las esquinas transparentes y las sombras no deben tapar los juguetes.
+  place(0, 0, RUG_CENTER_Z, RUG_WIDTH, RUG_LENGTH);
+  drawMesh(gl, ff, quad, model, COLOR_WHITE, patio.rug);
+  for (const o of OBSTACLES) {
+    place(o.x - 0.15, 0.01, o.z - 0.2, o.sx * 1.9, o.sz * 1.9);
+    drawMesh(gl, ff, quad, model, COLOR_WHITE, patio.shadow);
+  }
+  for (const { alive, pos, radius } of state.targets) {
+    if (!alive) continue;
+    place(pos[0], 0.01, pos[2], radius * 2.6, radius * 2.6);
+    drawMesh(gl, ff, quad, model, COLOR_WHITE, patio.shadow);
+  }
+  if (!destroyed) {
+    const { x, z, yawDeg } = state.tank;
+    place(x, 0.01, z, 4.35, 5.1, yawDeg * Math.PI / 180);
+    drawMesh(gl, ff, quad, model, COLOR_WHITE, patio.shadow);
+  }
+  gl.depthMask(true);
 }

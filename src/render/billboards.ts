@@ -8,7 +8,7 @@ import { LIGHTING, TEXTURE_2D } from '../vendor/ff/ff';
 import type { FixedFunction } from '../vendor/ff/ff';
 import { cameraEye } from './camera';
 
-const BUSH_ASPECT = 53 / 42;
+const BUSH_ASPECT = 256 / 204;
 const SINK = 0.05;
 
 type Bush = { x: number; z: number; height: number };

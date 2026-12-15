@@ -21,7 +21,8 @@ const TEXT_SCALE = 2;
 
 const COLOR_TEXT: Color = [1, 1, 1, 1];
 const COLOR_SCORE: Color = [1, 0.85, 0.3, 1];
-const COLOR_PANEL: Color = [0, 0, 0, 0.55];
+const COLOR_PANEL: Color = [0.07, 0.22, 0.42, 0.94];
+const COLOR_EDGE: Color = [1, 0.94, 0.73, 1];
 const COLOR_IMAGE: Color = [1, 1, 1, 1];
 
 const MARGIN = 16;
@@ -102,6 +103,20 @@ function pushRect(x: number, y: number, w: number, h: number): void {
   pushQuad(x, y, x + w, y + h, 0, 0, 0, 0);
 }
 
+// Esquinas escalonadas con el mismo paso que los pixeles de la fuente.
+function pushPanel(x: number, y: number, w: number, h: number, border: number): void {
+  const step = 2 * TEXT_SCALE;
+  x -= border;
+  y -= border;
+  w += 2 * border;
+  h += 2 * border;
+  pushRect(x + 2 * step, y, w - 4 * step, step);
+  pushRect(x + step, y + step, w - 2 * step, step);
+  pushRect(x, y + 2 * step, w, h - 4 * step);
+  pushRect(x + step, y + h - 2 * step, w - 2 * step, step);
+  pushRect(x + 2 * step, y + h - step, w - 4 * step, step);
+}
+
 // Agrega un rectangulo con una imagen completa
 function pushImage(x: number, y: number, w: number, h: number): void {
   pushQuad(x, y, x + w, y + h, 0, 0, 1, 1);
@@ -153,10 +168,10 @@ function drawBatch(gl: WebGL2RenderingContext, ff: FixedFunction, hud: Hud, colo
 // Dibuja toda la interfaz encima del juego
 export function drawHud(gl: WebGL2RenderingContext, ff: FixedFunction, hud: Hud): void {
   const scoreText = `Puntos: ${state.score}`;
-  const cameraText = `Camara: ${CAMERA_NAMES[state.cameraMode]}`;
+  const cameraText = CAMERA_NAMES[state.cameraMode];
   const powerText = 'Fuerza:';
   const allDown = state.targets.length > 0 && state.targets.every((t) => !t.alive);
-  const winText = 'Todos los objetivos destruidos! R para reiniciar';
+  const winText = 'Reventaste todos los globos! R para reiniciar';
 
   const saved = ff.getState();
   for (let i = 0; i < 9; i++) savedTextureMatrix[i] = saved.matrices.texture[i];
@@ -183,10 +198,16 @@ export function drawHud(gl: WebGL2RenderingContext, ff: FixedFunction, hud: Hud)
   const powerPanelX = CANVAS_WIDTH - MARGIN - powerPanelW;
   const powerX = powerPanelX + powerPanelW - PADDING - boxesW;
 
-  pushRect(MARGIN, MARGIN, cameraPanelW, panelH);
-  pushRect(scorePanelX, MARGIN, scorePanelW, panelH);
-  pushRect(powerPanelX, MARGIN, powerPanelW, panelH);
-  drawBatch(gl, ff, hud, COLOR_PANEL, null);
+  const winW = textWidth(winText);
+  const winX = Math.round((CANVAS_WIDTH - winW) / 2);
+  const winY = CANVAS_HEIGHT - MARGIN - panelH;
+  for (const border of [TEXT_SCALE, 0]) {
+    pushPanel(MARGIN, MARGIN, cameraPanelW, panelH, border);
+    pushPanel(scorePanelX, MARGIN, scorePanelW, panelH, border);
+    pushPanel(powerPanelX, MARGIN, powerPanelW, panelH, border);
+    if (allDown) pushPanel(winX - PADDING, winY, winW + 2 * PADDING, panelH, border);
+    drawBatch(gl, ff, hud, border ? COLOR_EDGE : COLOR_PANEL, null);
+  }
 
   const boxY = textY + (CELL_H * TEXT_SCALE - POWER_BOX) / 2;
   for (let level = 1; level <= 3; level++) {
@@ -204,13 +225,7 @@ export function drawHud(gl: WebGL2RenderingContext, ff: FixedFunction, hud: Hud)
   }
 
   if (allDown) {
-    const w = textWidth(winText);
-    const x = Math.round((CANVAS_WIDTH - w) / 2);
-    const y = CANVAS_HEIGHT - MARGIN - PADDING - CELL_H * TEXT_SCALE;
-    pushRect(x - PADDING, y - PADDING, w + 2 * PADDING, CELL_H * TEXT_SCALE + 2 * PADDING);
-    drawBatch(gl, ff, hud, COLOR_PANEL, null);
-    pushText(winText, x, y);
-    drawBatch(gl, ff, hud, COLOR_SCORE, hud.textures.font);
+    pushText(winText, winX, winY + PADDING);
   }
 
   pushText(scoreText, scorePanelX + PADDING, textY);

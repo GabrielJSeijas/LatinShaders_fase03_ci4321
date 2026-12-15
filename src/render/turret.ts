@@ -1,10 +1,11 @@
 // Aqui se arma y se dibuja el tanque
 import { mat3, mat4, vec3 } from 'gl-matrix';
-import { COLOR_POWER_OFF, COLOR_POWER_ON, COLOR_TURRET, TANK_COLORS } from '../constants';
+import { COLOR_POWER_OFF, COLOR_POWER_ON, COLOR_TURRET, COLOR_WHITE, TANK_COLORS } from '../constants';
 import type { Mesh } from '../geometry/mesh';
 import { SceneNode, drawNode, updateWorld } from '../scene/node';
 import { state } from '../state';
 import type { FixedFunction } from '../vendor/ff/ff';
+import { createPlasticTexture } from './toyTextures';
 
 const DEG_TO_RAD = Math.PI / 180;
 const QUARTER_TURN = Math.PI / 2;
@@ -45,7 +46,9 @@ const tank = new SceneNode();
 const turret = new SceneNode();
 const pivot = new SceneNode();
 const bars: SceneNode[] = [];
-const bodyParts: SceneNode[] = [];
+let chassis: SceneNode;
+let cover: SceneNode;
+let covers: WebGLTexture[];
 
 // Crea una pieza del tanque
 function leaf(parent: SceneNode, mesh: Mesh, x: number, y: number, z: number, sx: number, sy: number, sz: number): SceneNode {
@@ -59,12 +62,12 @@ function leaf(parent: SceneNode, mesh: Mesh, x: number, y: number, z: number, sx
 }
 
 // Arma el arbol con todas las piezas del tanque
-export function createTank(meshes: TankMeshes, plastic: WebGLTexture): void {
+export function createTank(gl: WebGL2RenderingContext, meshes: TankMeshes): void {
   tank.add(turret);
   turret.add(pivot);
 
-  const chassis = leaf(tank, meshes.box, 0, CHASSIS_Y, 0, CHASSIS_WIDTH, CHASSIS_HEIGHT, CHASSIS_DEPTH);
-  bodyParts.push(chassis);
+  chassis = leaf(tank, meshes.box, 0, CHASSIS_Y, 0, CHASSIS_WIDTH, CHASSIS_HEIGHT, CHASSIS_DEPTH);
+  chassis.texture = createPlasticTexture(gl);
 
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
@@ -77,15 +80,15 @@ export function createTank(meshes: TankMeshes, plastic: WebGLTexture): void {
     bars.push(leaf(tank, meshes.box, 0, BAR_BASE_Y + i * BAR_SPACING, BAR_Z, BAR_WIDTH, BAR_HEIGHT, BAR_DEPTH));
   }
 
-  bodyParts.push(leaf(pivot, meshes.box, 0, 0, 0, HEAD_WIDTH, HEAD_HEIGHT, HEAD_DEPTH));
+  cover = leaf(pivot, meshes.box, 0, 0, 0, HEAD_WIDTH, HEAD_HEIGHT, HEAD_DEPTH);
+  cover.color = COLOR_WHITE;
+  covers = TANK_COLORS.map((color) => createPlasticTexture(gl, color));
 
   const tube = leaf(pivot, meshes.cylinder, 0, 0, -BARREL_LENGTH / 2, BARREL_RADIUS, BARREL_LENGTH, BARREL_RADIUS);
   mat4.rotateX(tube.local, tube.local, -QUARTER_TURN);
 
   const tip = leaf(pivot, meshes.cylinder, 0, 0, -(BARREL_LENGTH - MUZZLE_LENGTH / 2), MUZZLE_RADIUS, MUZZLE_LENGTH, MUZZLE_RADIUS);
   mat4.rotateX(tip.local, tip.local, -QUARTER_TURN);
-
-  for (const part of bodyParts) part.texture = plastic;
 }
 
 // Actualiza las piezas segun el estado
@@ -94,15 +97,14 @@ export function updateTank(): void {
   turret.setLocal(0, 0, 0, state.tank.turretYawDeg * DEG_TO_RAD);
   pivot.setLocal(0, PIVOT_HEIGHT, 0, 0, state.pitchDeg * DEG_TO_RAD);
 
-  const color = TANK_COLORS[state.colorIndex];
-  for (const part of bodyParts) part.color = color;
-  for (let i = 0; i < BAR_COUNT; i++) bars[i].color = i < state.power ? COLOR_POWER_ON : COLOR_POWER_OFF;
-
   updateWorld(tank);
 }
 
 // Dibuja el tanque completo
 export function drawTurret(gl: WebGL2RenderingContext, ff: FixedFunction): void {
+  chassis.color = TANK_COLORS[state.colorIndex];
+  cover.texture = covers[state.colorIndex];
+  for (let i = 0; i < BAR_COUNT; i++) bars[i].color = i < state.power ? COLOR_POWER_ON : COLOR_POWER_OFF;
   // Brillo de plastico para todo el tanque, despues se apaga
   ff.setMaterial({ specular: [0.35, 0.35, 0.35, 1], shininess: 24 });
   drawNode(gl, ff, tank);
