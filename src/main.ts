@@ -104,7 +104,7 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
     drawPreview(gl, ff, preview);
   }
 
-  drawBillboards(gl, ff, meshes.billboard, textures.patio.bush);
+  drawBillboards(gl, ff, meshes.billboard, textures.patio.soldier);
   renderParticles(gl, ff);
   drawHud(gl, ff, hud);
 }

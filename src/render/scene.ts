@@ -24,7 +24,7 @@ export function setupScene(ff: FixedFunction): void {
   ff.enableLight(0);
 }
 
-// Acuesta el quad de los arbustos. Su origen esta en el centro del borde inferior.
+// Acuesta el quad de los soldaditos. Su origen esta en el centro del borde inferior.
 function place(x: number, y: number, z: number, width: number, length: number, yaw = 0): void {
   mat4.fromTranslation(model, [x, y, z]);
   mat4.rotateY(model, model, yaw);

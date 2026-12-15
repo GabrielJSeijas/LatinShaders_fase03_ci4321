@@ -91,38 +91,67 @@ function createRug(gl: WebGL2RenderingContext): WebGLTexture {
   });
 }
 
-// Recorte de hojas y margaritas para los billboards del patio.
-function createBush(gl: WebGL2RenderingContext): WebGLTexture {
+// Un solo recorte transparente para los doce soldaditos.
+function createSoldier(gl: WebGL2RenderingContext): WebGLTexture {
   return canvasTexture(gl, 256, 204, (ctx) => {
-    for (let i = 0; i < 7; i++) {
-      ctx.save();
-      ctx.translate(128, 198);
-      ctx.rotate((i - 3) * 0.37);
-      const h = 188 - Math.abs(i - 3) * 18;
-      ctx.fillStyle = i % 2 ? '#31975a' : '#72bb37';
+    const dark = '#104724';
+    const green = '#259648';
+    const light = '#69d75a';
+    const plastic = ctx.createLinearGradient(90, 0, 166, 0);
+    plastic.addColorStop(0, green);
+    plastic.addColorStop(0.3, light);
+    plastic.addColorStop(1, '#168043');
+
+    function piece(x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient): void {
       ctx.beginPath();
-      ctx.ellipse(0, -h / 2, 30, h / 2, 0, 0, 2 * Math.PI);
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fillStyle = fill;
       ctx.fill();
-      ctx.fillStyle = '#24593355';
-      ctx.fillRect(-3, -h * 0.85, 6, h * 0.8);
-      ctx.restore();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = dark;
+      ctx.stroke();
     }
-    for (const [x, y, r] of [[89, 95, 13], [168, 133, 10]]) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = '#fffbe3';
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.arc(0, r * 1.5, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#ffac19';
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+
+    // Peana, piernas y botas.
+    piece(48, 178, 160, 19, 10, green);
+    piece(55, 175, 146, 10, 5, light);
+    for (const x of [94, 134]) {
+      piece(x, 115, 28, 55, 10, plastic);
+      piece(x, 149, 28, 28, 6, '#176437');
+      piece(x < 128 ? x - 10 : x, 165, 38, 16, 7, '#176437');
     }
+
+    // Un brazo al costado y el otro en saludo.
+    piece(154, 77, 23, 59, 11, green);
+    piece(155, 118, 22, 22, 10, light);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    const salute = new Path2D('M102 88 L60 67 L92 42');
+    for (const [width, color] of [[26, dark], [19, green]] as const) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke(salute);
+    }
+
+    // Uniforme y cinturon.
+    piece(92, 71, 72, 61, 16, plastic);
+    piece(91, 112, 74, 13, 4, '#176437');
+    piece(118, 110, 20, 17, 3, light);
+    ctx.fillStyle = '#d1ff95';
+    star(ctx, 145, 94, 9);
+
+    // Cara y casco. El reflejo queda pintado en la textura.
+    piece(96, 24, 64, 55, 24, light);
+    ctx.fillStyle = dark;
+    for (const x of [113, 137]) ctx.fillRect(x, 49, 6, 10);
+    ctx.stroke(new Path2D('M119 65 Q128 73 137 65'));
+    const helmet = new Path2D('M88 39 C88 -6 168 -6 168 39 Z');
+    ctx.fillStyle = plastic;
+    ctx.fill(helmet);
+    ctx.stroke(helmet);
+    piece(81, 36, 94, 10, 5, green);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#caff92';
+    ctx.stroke(new Path2D('M101 26 Q106 15 119 15'));
   });
 }
 
@@ -156,7 +185,7 @@ export function createPatio(gl: WebGL2RenderingContext) {
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, 128, 128);
   });
-  return { floor: createFloor(gl), rug: createRug(gl), fence: createFence(gl), bush: createBush(gl), shadow };
+  return { floor: createFloor(gl), rug: createRug(gl), fence: createFence(gl), soldier: createSoldier(gl), shadow };
 }
 
 export type Patio = ReturnType<typeof createPatio>;
