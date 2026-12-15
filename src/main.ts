@@ -10,18 +10,16 @@ import { drawScene, setupScene } from './render/scene';
 import { createTank, drawTurret, updateTank } from './render/turret';
 import { drawProjectile, drawTargets } from './render/targets';
 import { applyCamera, updateCameraTransition } from './render/camera';
-import { drawSkybox } from './render/skybox';
+import { createSky, drawSkybox } from './render/skybox';
+import { createPatio, type Patio } from './render/patio';
 import { createBlocks, drawObstacles } from './render/obstacles';
-import { createPlasticTexture } from './render/toyTextures';
 import { loadTexture } from './render/texture';
-import skyUrl from './textures/sky.png';
-import bushUrl from './textures/bush.png';
 import fontUrl from './textures/BoldPixels-white.png';
 import powerCellUrl from './textures/power-cell.png';
 import crosshairUrl from './textures/crosshair.png';
 import { createBillboardMesh, drawBillboards } from './render/billboards';
 import { createHud, drawHud } from './render/hud';
-import type { Hud } from './render/hud';
+import type { Hud, HudTextures } from './render/hud';
 import { TEXTURE_2D } from './vendor/ff/ff';
 import { createPreview, drawPreview } from './render/preview';
 import { isTurretDestroyed, updateExplosion } from './render/explosion';
@@ -49,7 +47,7 @@ function readFpsLimit(): number {
 const FRAME_SKIP_TOLERANCE = 0.001;
 
 type Meshes = { sphere: Mesh; box: Mesh; cylinder: Mesh; billboard: Mesh };
-type Textures = { sky: WebGLTexture; bush: WebGLTexture; font: WebGLTexture; powerCell: WebGLTexture; crosshair: WebGLTexture };
+type Textures = HudTextures & { patio: Patio; sky: WebGLTexture };
 
 // Pide el contexto de WebGL2 al canvas
 function getContext(canvas: HTMLCanvasElement): WebGL2RenderingContext {
@@ -91,7 +89,7 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
 
   const destruido = isTurretDestroyed();
 
-  drawScene(gl, ff, meshes.box);
+  drawScene(gl, ff, meshes.billboard, textures.patio, destruido);
   drawObstacles(gl, ff, meshes.box);
   if (!destruido) {
     drawTurret(gl, ff);
@@ -106,7 +104,7 @@ function render(gl: WebGL2RenderingContext, ff: FF, meshes: Meshes, textures: Te
     drawPreview(gl, ff, preview);
   }
 
-  drawBillboards(gl, ff, meshes.billboard, textures.bush);
+  drawBillboards(gl, ff, meshes.billboard, textures.patio.bush);
   renderParticles(gl, ff);
   drawHud(gl, ff, hud);
 }
@@ -119,7 +117,7 @@ async function run(canvas: HTMLCanvasElement): Promise<void> {
   setupScene(ff);
 
   const meshes: Meshes = {
-    sphere: createSphereMesh(gl),
+    sphere: createSphereMesh(gl, 32, 48),
     box: createBoxMesh(gl),
     cylinder: createCylinderMesh(gl),
     billboard: createBillboardMesh(gl),
@@ -127,14 +125,14 @@ async function run(canvas: HTMLCanvasElement): Promise<void> {
   const preview = createPreview(gl);
 
   const textures: Textures = {
-    sky: await loadTexture(gl, skyUrl),
-    bush: await loadTexture(gl, bushUrl, { filter: gl.NEAREST }),
+    patio: createPatio(gl),
+    sky: createSky(gl),
     font: await loadTexture(gl, fontUrl, { filter: gl.NEAREST }),
     powerCell: await loadTexture(gl, powerCellUrl, { filter: gl.NEAREST }),
     crosshair: await loadTexture(gl, crosshairUrl, { filter: gl.NEAREST }),
   };
   const hud = createHud(gl, textures);
-  createTank(meshes, createPlasticTexture(gl));
+  createTank(gl, meshes);
   createBlocks(gl);
   const particleTextures = initParticles(gl);
   setupRafagas(particleTextures);

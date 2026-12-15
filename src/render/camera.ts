@@ -12,9 +12,11 @@ const FAR = 1200;
 
 const FOLLOW_DISTANCE = 9;
 const FOLLOW_HEIGHT = 5;
-const FOLLOW_LOOK_AHEAD = 4;
+const FOLLOW_LOOK_AHEAD = 7;
 
-const TOP_HEIGHT = 35;
+// Deja los tres globos debajo del marcador al empezar la partida.
+const TOP_HEIGHT = 43;
+const TOP_OFFSET_Z = -7;
 const TRANSITION_SECONDS = 0.6;
 
 const view = mat4.create();
@@ -85,8 +87,8 @@ export function applyCamera(ff: FixedFunction): void {
     vec3.set(target, x + fx * FOLLOW_LOOK_AHEAD, 1, z + fz * FOLLOW_LOOK_AHEAD);
     vec3.set(up, 0, 1, 0);
   } else if (state.cameraMode === 1) {
-    vec3.set(eye, x, TOP_HEIGHT, z);
-    vec3.set(target, x, 0, z);
+    vec3.set(eye, x, TOP_HEIGHT, z + TOP_OFFSET_Z);
+    vec3.set(target, x, 0, z + TOP_OFFSET_Z);
     vec3.set(up, 0, 0, -1);
   } else {
     muzzleTransform(muzzle);

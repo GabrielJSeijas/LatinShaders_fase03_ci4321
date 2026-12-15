@@ -5,6 +5,10 @@ tanque de juguete dispara pelotas a tres globos entre bloques de alfabeto. Los e
 de un solo sistema de partículas propio, con billboards esféricos, que se reutiliza con
 distintas configuraciones.
 
+El patio tiene un piso de madera y una alfombra con marcas cada cinco unidades. La vista
+cenital encuadra los tres globos al inicio. Con **V** cambia el color del plástico y la
+estrella de la calcomanía sigue amarilla.
+
 Todo se dibuja con **FixedFunction (FF) v1.2** de la materia, sin modificarlo. La interfaz
 se dibuja con WebGL, sin HTML ni DOM.
 
@@ -113,13 +117,14 @@ src/geometry/                 mallas de esfera, caja y cilindro con normales y U
 src/render/
   turret.ts                   tanque armado sobre el árbol y muzzleTransform
   camera.ts                   las tres cámaras
-  skybox.ts                   cielo
+  skybox.ts                   cielo con nubes y colinas
   obstacles.ts                bloques de alfabeto (una textura por cara)
   toyTextures.ts              texturas de los bloques y del plástico, por código
   billboards.ts               arbustos (billboards cilíndricos)
   hud.ts                      interfaz 2D, font mapping y mira
   texture.ts                  carga de texturas
-  scene.ts                    iluminación y suelo
+  patio.ts                    texturas de tablas, alfombra, cerca, arbustos y sombras
+  scene.ts                    iluminación, patio y sombras de contacto
   targets.ts                  globos y pelota
   preview.ts                  vista previa de trayectoria
   explosion.ts                detecta cuando la bala te cae encima
@@ -157,6 +162,9 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
   así se desliza por las paredes.
 - El skybox es una esfera centrada en la cámara que se dibuja primero, sin escribir
   profundidad.
+- Las texturas del patio se dibujan una vez en canvas 2D al arrancar. Las tablas y la
+  cerca se repiten con la matriz de textura de FF. Las marcas forman parte de la alfombra.
+  Las sombras son manchas suaves en el suelo que desaparecen con cada objeto.
 - Los arbustos giran en Y para mirar a la cámara. En la cenital además se inclinan hacia
   ella. No colisionan con nada.
 - Las partículas van después de la escena opaca y antes de la interfaz, sin escribir
@@ -171,12 +179,12 @@ acumulador, así que la trayectoria sale igual a 30, 60 o 144 FPS.
 
 ## Créditos de los recursos
 
-- `bush.png`: textura del repositorio del curso
+- `bush.png`, `camo.png` y `Wood_07-512x512.png` son recursos de la fase 2 del repositorio del curso
   ([jorge-codes/computer-graphics-usb](https://github.com/jorge-codes/computer-graphics-usb),
-  `lab/05_texture_webgl`). El curso indica que sus autores no se conocen. De ahí vienen
-  también `camo.png` y `Wood_07-512x512.png`, de la fase 2, que ya no se usan.
-- Las texturas de partículas, bloques y plástico son propias, dibujadas por código.
+  `lab/05_texture_webgl`). El curso indica que sus autores no se conocen. Ya no se usan.
+- Las texturas de partículas, bloques, plástico, cielo y patio son propias, dibujadas por código.
 - `BoldPixels-white.png`: fuente BoldPixels, tomada del repositorio del curso.
-- `sky.png`, `power-cell.png` y `crosshair.png`: texturas propias, generadas con un script.
+- `power-cell.png` y `crosshair.png`: texturas propias, generadas con un script. El cielo
+  anterior, `sky.png`, se conserva entre los archivos de la fase 2.
 - FixedFunction (FF) v1.2: módulo de la materia.
 - [gl-matrix](https://glmatrix.net/): matrices y vectores.
